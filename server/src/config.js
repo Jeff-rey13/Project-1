@@ -21,6 +21,7 @@ const shapes = {
     PORT: z.coerce.number().int().min(1).max(65535).default(8787),
     DATABASE_URL: pgUrl,
     CORS_ORIGINS: z.string().min(1),
+    API_ORIGIN: z.string().url().default('http://localhost:8787'),
     TRUST_PROXY: bool.default('false'),
     SESSION_IDLE_MINUTES: z.coerce.number().int().min(5).max(24 * 60).default(30),
     SESSION_ABSOLUTE_HOURS: z.coerce.number().int().min(1).max(72).default(8),

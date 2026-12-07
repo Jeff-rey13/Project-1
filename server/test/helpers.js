@@ -15,7 +15,7 @@ export function connect(role) {
 
 export const testConfig = {
   NODE_ENV: 'test', isProd: false, TRUST_PROXY: false,
-  corsOrigins: ['http://localhost:5173'],
+  corsOrigins: ['http://localhost:5173'], API_ORIGIN: 'http://localhost:8787',
   SESSION_IDLE_MINUTES: 30, SESSION_ABSOLUTE_HOURS: 8,
 }
 

@@ -32,6 +32,16 @@ export class Limiter {
     return h.count > this.limit ? Math.ceil((h.reset - now) / 1000) : 0
   }
 
+  // Seconds to wait if the key is already over its limit, without counting a hit.
+  check(key, now = Date.now()) {
+    const h = this.hits.get(key)
+    return h && now < h.reset && h.count >= this.limit ? Math.ceil((h.reset - now) / 1000) : 0
+  }
+
+  reset(key) {
+    this.hits.delete(key)
+  }
+
   sweep(now) {
     for (const [k, h] of this.hits) if (now >= h.reset) this.hits.delete(k)
   }

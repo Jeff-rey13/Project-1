@@ -7,6 +7,8 @@ import { requestId } from 'hono/request-id'
 import { ApiError, errorHandler, notFoundHandler } from './http/errors.js'
 import { Limiter, rateLimit } from './http/rateLimit.js'
 import { planRoutes } from './routes/plans.js'
+import { authRoutes } from './routes/auth.js'
+import { loadSession, csrfProtect } from './auth/middleware.js'
 import { ping } from './db/plans.js'
 
 const ONEMAP = 'https://www.onemap.gov.sg'
@@ -53,6 +55,8 @@ export function createApp({ sql, config, logger, extraRoutes = [] }) {
     maxSize: 100 * 1024,
     onError: () => { throw new ApiError(413, 'payload_too_large', 'Request body is too large.') },
   }))
+  app.use('/api/*', loadSession({ sql, config }))
+  app.use('/api/*', csrfProtect({ allowedOrigins: [config.API_ORIGIN, ...config.corsOrigins] }))
   app.use('/api/plans', publicLimit)
   app.use('/api/plans/*', publicLimit)
   app.use('/api/plans.csv', publicLimit)
@@ -67,6 +71,7 @@ export function createApp({ sql, config, logger, extraRoutes = [] }) {
   })
 
   app.route('/api', planRoutes({ sql, csvLimit, logger }))
+  app.route('/api', authRoutes({ sql, config, logger }))
   for (const mount of extraRoutes) mount(app)
 
   app.notFound(notFoundHandler)
