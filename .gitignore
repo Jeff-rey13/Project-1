@@ -28,3 +28,12 @@ dist-ssr
 
 # Local design scratch, not part of the app
 design/
+
+# Allow the placeholder env template
+!.env.example
+
+# Database dumps (real rows stay out of git)
+server/db/data/
+
+# Generated load-test files
+*.load.csv

@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "plan-room-local",
+      "credentials": [{ "accessKey": "localdevaccess", "secretKey": "localdevsecretkey" }],
+      "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+    }
+  ]
+}
