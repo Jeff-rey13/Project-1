@@ -5,5 +5,15 @@
   "type": "module",
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "pg-boss": "^10.4.2",
+    "postgres": "^3.4.10",
+    "zod": "^3.25.76"
+  },
+  "scripts": {
+    "db:migrate": "node db/migrate.js",
+    "db:roles": "node db/roles.js",
+    "db:seed": "node db/seed.js"
   }
 }
