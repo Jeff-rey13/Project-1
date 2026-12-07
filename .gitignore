@@ -34,3 +34,6 @@ design/
 
 # Database dumps (real rows stay out of git)
 server/db/data/
+
+# Generated load-test files
+*.load.csv

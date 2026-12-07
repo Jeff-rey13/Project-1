@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Plan Room Admin</title>
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <span class="wordmark">Plan Room</span>
+      <span class="bar-label">Imports</span>
+      <span class="spacer"></span>
+      <span id="who" class="who"></span>
+      <button id="sign-out" class="btn-quiet" hidden>Sign out</button>
+    </header>
+
+    <main class="page">
+      <section id="sign-in" class="card" hidden aria-labelledby="sign-in-title">
+        <h1 id="sign-in-title">Sign in</h1>
+        <form id="sign-in-form" novalidate>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" required maxlength="254" />
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256" />
+          <button type="submit" class="btn-primary">Sign in</button>
+          <p id="sign-in-error" class="error" role="alert"></p>
+        </form>
+      </section>
+
+      <section id="upload" class="card" hidden aria-labelledby="upload-title">
+        <h1 id="upload-title">New import</h1>
+        <p class="hint">CSV, NDJSON or GeoJSON, up to 2 GB. Imports are a dry run first: nothing changes until you merge.</p>
+        <form id="upload-form" novalidate>
+          <label for="file">File</label>
+          <input id="file" type="file" accept=".csv,.ndjson,.jsonl,.geojson,.json" required />
+          <label for="format">Format</label>
+          <select id="format">
+            <option value="csv">CSV</option>
+            <option value="ndjson">NDJSON</option>
+            <option value="geojson">GeoJSON</option>
+          </select>
+          <button type="submit" class="btn-primary" id="upload-btn">Upload and check</button>
+        </form>
+        <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+        <p id="upload-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="history" class="card" hidden aria-labelledby="history-title">
+        <h1 id="history-title">Recent imports</h1>
+        <table class="imports">
+          <thead>
+            <tr><th>File</th><th>Status</th><th>Rows</th><th>Rejected</th><th>Merged</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="imports-body"></tbody>
+        </table>
+      </section>
+    </main>
+    <script type="module" src="admin.js"></script>
+  </body>
+</html>

@@ -9,11 +9,13 @@ import { Limiter, rateLimit } from './http/rateLimit.js'
 import { planRoutes } from './routes/plans.js'
 import { authRoutes } from './routes/auth.js'
 import { loadSession, csrfProtect } from './auth/middleware.js'
+import { importRoutes } from './routes/imports.js'
+import { adminPages } from './routes/admin.js'
 import { ping } from './db/plans.js'
 
 const ONEMAP = 'https://www.onemap.gov.sg'
 
-export function createApp({ sql, config, logger, extraRoutes = [] }) {
+export function createApp({ sql, config, logger, storage = null, boss = null, extraRoutes = [] }) {
   const app = new Hono()
   const trustProxy = config.TRUST_PROXY
   const publicLimit = rateLimit(new Limiter({ limit: 300, windowMs: 60_000 }), { trustProxy, scope: 'public' })
@@ -37,7 +39,8 @@ export function createApp({ sql, config, logger, extraRoutes = [] }) {
       scriptSrc: ["'self'"],
       styleSrc: ["'self'"],
       imgSrc: ["'self'", ONEMAP, 'data:'],
-      connectSrc: ["'self'", ...config.corsOrigins],
+      // The admin page uploads file parts straight to storage.
+      connectSrc: ["'self'", ...(storage ? [storage.publicOrigin] : [])],
       frameAncestors: ["'none'"],
       baseUri: ["'none'"],
       formAction: ["'self'"],
@@ -72,6 +75,10 @@ export function createApp({ sql, config, logger, extraRoutes = [] }) {
 
   app.route('/api', planRoutes({ sql, csvLimit, logger }))
   app.route('/api', authRoutes({ sql, config, logger }))
+  if (storage && boss) {
+    app.route('/api', importRoutes({ sql, storage, boss }))
+    adminPages(app)
+  }
   for (const mount of extraRoutes) mount(app)
 
   app.notFound(notFoundHandler)
