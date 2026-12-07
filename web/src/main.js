@@ -167,7 +167,7 @@ function filterSummary() {
     : (state.sort.dir === 'asc' ? 'Plan no., A to Z' : 'Plan no., Z to A')
   parts.push(`sorted by ${sortLabel}`)
   if (state.rows.length < state.facets.total) parts.push(`map shows the first ${formatNumber(state.rows.length)}`)
-  return parts.join('   ')
+  return parts.join(' · ')
 }
 
 function renderCsvButton() {
