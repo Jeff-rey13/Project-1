@@ -1,27 +1,39 @@
-﻿import { createClient } from '@supabase/supabase-js'
+﻿// Talks to the Plan Room API. The frontend holds no keys of any kind.
+const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 
-export const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-)
+// Pure: turns filter state into the API's query string. Lists are comma
+// separated; empty values are left out.
+export function buildQuery(filters, sort, extra = {}) {
+  const p = new URLSearchParams()
+  const list = (k, v) => { if (v?.length) p.set(k, v.join(',')) }
+  list('types', filters.types)
+  list('towns', filters.towns)
+  list('stages', filters.stages)
+  if (filters.from) p.set('from', filters.from)
+  if (filters.to) p.set('to', filters.to)
+  if (filters.query?.trim()) p.set('q', filters.query.trim().slice(0, 200))
+  if (sort) p.set('sort', `${sort.key}.${sort.dir}`)
+  for (const [k, v] of Object.entries(extra)) if (v !== undefined && v !== null && v !== '') p.set(k, String(v))
+  return p.toString()
+}
 
-const clean = (s) => s.replace(/[^A-Za-z0-9 \-]/g, '').trim().slice(0, 50)
-
-export async function fetchPlans({ types, from, to, query, bounds }) {
-  let q = supabase.from('survey_plans')
-    .select('plan_id, survey_type, town, block, street, postal, survey_date, status, surveyor, file_format, lat, lon')
-    .order('survey_date', { ascending: false })
-    .limit(1000)
-  if (types.length) q = q.in('survey_type', types)
-  if (from) q = q.gte('survey_date', from)
-  if (to) q = q.lte('survey_date', to)
-  if (bounds) {
-    q = q.gte('lat', bounds.s).lte('lat', bounds.n)
-         .gte('lon', bounds.w).lte('lon', bounds.e)
+async function get(path, signal) {
+  const res = await fetch(`${BASE}${path}`, { signal, headers: { Accept: 'application/json' } })
+  if (!res.ok) {
+    const body = await res.json().catch(() => null)
+    throw new Error(body?.error?.message || `Request failed (${res.status})`)
   }
-  const term = clean(query)
-  if (term) q = q.or(`plan_id.ilike."%${term}%",block.ilike."%${term}%",street.ilike."%${term}%"`)
-  const { data, error } = await q
-  if (error) throw error
-  return data
+  return res.json()
+}
+
+export function fetchPlans(filters, sort, { cursor, limit }, signal) {
+  return get(`/api/plans?${buildQuery(filters, sort, { cursor, limit })}`, signal)
+}
+
+export function fetchFacets(filters, signal) {
+  return get(`/api/plans/facets?${buildQuery(filters)}`, signal)
+}
+
+export function csvUrl(filters, sort) {
+  return `${BASE}/api/plans.csv?${buildQuery(filters, sort)}`
 }

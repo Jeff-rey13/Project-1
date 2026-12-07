@@ -5,10 +5,11 @@ import { validate, badRequest, notFound } from '../http/errors.js'
 import { listQuery, facetsQuery, csvQuery, planIdParam, decodeCursor, encodeCursor } from '../schemas/plans.js'
 import { listPlans, facets, getPlan, streamPlans, logEvent } from '../db/plans.js'
 import { line } from '../csv.js'
+import { svy21 } from '../svy21.js'
 
 export const CSV_MAX_ROWS = 100_000
 const CSV_HEADERS = ['Plan no.', 'Type', 'Town', 'Block', 'Street', 'Postal', 'Surveyed', 'Stage',
-  'Format', 'Surveyor', 'Lat', 'Lon', 'Source']
+  'Format', 'Surveyor', 'Lat', 'Lon', 'SVY21 E', 'SVY21 N', 'Source']
 
 export function planRoutes({ sql, csvLimit, logger }) {
   const r = new Hono()
@@ -42,8 +43,9 @@ export function planRoutes({ sql, csvLimit, logger }) {
       for await (const batch of streamPlans(sql, f, CSV_MAX_ROWS)) {
         let chunk = ''
         for (const p of batch) {
+          const [e, n] = svy21(p.lat, p.lon)
           chunk += line([p.plan_id, p.survey_type, p.town, p.block, p.street, p.postal, p.survey_date,
-            p.status, p.file_format, p.surveyor, p.lat, p.lon, p.source])
+            p.status, p.file_format, p.surveyor, p.lat, p.lon, e.toFixed(2), n.toFixed(2), p.source])
         }
         rows += batch.length
         await s.write(chunk)

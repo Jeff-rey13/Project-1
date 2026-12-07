@@ -1,4 +1,4 @@
-﻿import { setServerFilter, setClientFilter, clearAll, hasActiveFilters, getAllTowns, getTownCounts } from '../main.js'
+﻿import { setFilter, clearAll, hasActiveFilters, getAllTowns, getTownCounts } from '../main.js'
 
 const TYPES = ['Engineering Topo', '3D LiDAR Interior', 'Recess Area']
 const TYPE_VAR = { 'Engineering Topo': '--topo', '3D LiDAR Interior': '--lidar', 'Recess Area': '--recess' }
@@ -41,7 +41,7 @@ function renderTypeChips() {
       btn.setAttribute('aria-pressed', String(!current))
       const active = [...wrap.querySelectorAll('.type-chip[aria-pressed="true"]')]
         .map(b => b.dataset.type)
-      setServerFilter({ types: active })
+      setFilter({ types: active })
     })
     row.appendChild(btn)
   }
@@ -69,7 +69,7 @@ function renderDateInputs() {
   fromInput.type = 'date'
   fromInput.id = 'date-from'
   fromInput.className = 'date-input'
-  fromInput.addEventListener('change', () => setServerFilter({ from: fromInput.value }))
+  fromInput.addEventListener('change', () => setFilter({ from: fromInput.value }))
   fromWrap.appendChild(fromLabel)
   fromWrap.appendChild(fromInput)
 
@@ -83,7 +83,7 @@ function renderDateInputs() {
   toInput.type = 'date'
   toInput.id = 'date-to'
   toInput.className = 'date-input'
-  toInput.addEventListener('change', () => setServerFilter({ to: toInput.value }))
+  toInput.addEventListener('change', () => setFilter({ to: toInput.value }))
   toWrap.appendChild(toLabel)
   toWrap.appendChild(toInput)
 
@@ -96,7 +96,7 @@ function renderTownList(state) {
   const wrap = document.getElementById('town-filters')
   const towns = getAllTowns()
   const counts = getTownCounts()
-  const selected = state.client.towns
+  const selected = state.filters.towns
   const maxCount = Math.max(1, ...Object.values(counts))
 
   wrap.textContent = ''
@@ -149,7 +149,7 @@ function renderTownList(state) {
       const next = isSelected
         ? selected.filter(t => t !== town)
         : [...selected, town]
-      setClientFilter({ towns: next })
+      setFilter({ towns: next })
     })
     list.appendChild(row)
   }

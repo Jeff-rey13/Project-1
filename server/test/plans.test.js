@@ -95,7 +95,8 @@ describe('GET /api/plans.csv', () => {
     const r = await get('/api/plans.csv?types=Recess%20Area')
     expect(r.headers.get('content-type')).toMatch(/text\/csv/)
     const text = await r.text()
-    expect(text.split('\n')[0]).toMatch(/^Plan no\.,Type/)
+    expect(text.split('\n')[0]).toMatch(/^Plan no\.,Type.*,SVY21 E,SVY21 N,Source$/)
+    expect(text.split('\n')[1]).toMatch(/,\d{5}\.\d{2},\d{5}\.\d{2},/)
     await new Promise(res => setTimeout(res, 100))
     const after = (await owner`select count(*)::int as n from plan_events where action = 'export.csv'`)[0].n
     expect(after).toBe(before + 1)
