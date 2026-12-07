@@ -31,6 +31,9 @@ const shapes = {
     ONEMAP_TOKEN: z.string().optional(),
     REJECT_THRESHOLD: z.coerce.number().min(0).max(1).default(0.05),
   },
+  origin: {
+    API_ORIGIN: z.string().url().default('http://localhost:8787'),
+  },
   storage: {
     S3_ENDPOINT: z.string().url(),
     S3_PUBLIC_ENDPOINT: z.string().url(),

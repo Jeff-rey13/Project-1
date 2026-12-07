@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+design
+web/src
+web/index.html
+server/db/data
+server/test
+**/*.load.csv
+CLAUDE.md
+.claude
