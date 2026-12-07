@@ -41,7 +41,7 @@ What it cost: I hand wrote the render scheduling and state handling a framework 
 ## Architecture
 
 ```
-src/
+web/src/
   main.js        state, render orchestration, event wiring
   api.js         Supabase client, query construction
   facets.js      pure functions: client filtering, cross counts, sort
@@ -228,7 +228,7 @@ Colour is functional rather than decorative. Three survey type colours follow to
 Design tokens live in `tokens.css` and nowhere else, which is enforceable rather than aspirational:
 
 ```bash
-grep -rnE "#[0-9A-Fa-f]{6}" src --include=*.js --include=app.css   # returns nothing
+grep -rnE "#[0-9A-Fa-f]{6}" web/src --include=*.js --include=app.css   # returns nothing
 ```
 
 ## Local setup
@@ -241,7 +241,7 @@ cd Project-1
 npm install
 ```
 
-Create a Supabase project, run `supabase/schema.sql` in the SQL editor (it creates the table, enables RLS and seeds 240 synthetic plans), then create `.env.local` in the repository root:
+Create a Supabase project, run `supabase/schema.sql` in the SQL editor (it creates the table, enables RLS and seeds 240 synthetic plans), then copy `web/.env.example` to `web/.env.local` and fill it in:
 
 ```
 VITE_SUPABASE_URL=https://<project>.supabase.co
