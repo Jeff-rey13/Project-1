@@ -1,4 +1,4 @@
-﻿import { getVisibleRows, setSelected, setSort, showMore, clearAll } from '../main.js'
+﻿import { getVisibleRows, setSelected, setSort, showMore, hasMore, clearAll } from '../main.js'
 import { formatDate } from '../format.js'
 
 const TYPE_SHORT = { 'Engineering Topo': 'Topo', '3D LiDAR Interior': 'LiDAR', 'Recess Area': 'Recess' }
@@ -110,7 +110,7 @@ export function renderTable(state) {
   table.appendChild(tbody)
   wrap.appendChild(table)
 
-  if (visible.length < rows.length) {
+  if (hasMore()) {
     const more = document.createElement('button')
     more.className = 'btn-text show-more'
     more.textContent = 'Show 50 more'

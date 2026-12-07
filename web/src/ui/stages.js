@@ -1,11 +1,11 @@
-﻿import { setClientFilter, getStageCounts } from '../main.js'
+﻿import { setFilter, getStageCounts } from '../main.js'
 
 const STAGES = ['Requested', 'Fieldwork', 'Processing', 'QC', 'Approved']
 
 export function renderStages(state) {
   const wrap = document.getElementById('stages-bar')
   const counts = getStageCounts()
-  const selected = state.client.stages
+  const selected = state.filters.stages
   const anySelected = selected.length > 0
 
   wrap.textContent = ''
@@ -45,7 +45,7 @@ export function renderStages(state) {
       const next = isOn
         ? selected.filter(s => s !== stage)
         : [...selected, stage]
-      setClientFilter({ stages: next })
+      setFilter({ stages: next })
     })
 
     line.appendChild(station)
